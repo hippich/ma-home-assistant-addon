@@ -1,0 +1,21 @@
+From: Pavel Karoukin <pavel@karoukin.us>
+Subject: [PATCH] disable ytm premium check
+
+---
+ music_assistant/providers/ytmusic/__init__.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/music_assistant/providers/ytmusic/__init__.py b/music_assistant/providers/ytmusic/__init__.py
+--- a/music_assistant/providers/ytmusic/__init__.py
++++ b/music_assistant/providers/ytmusic/__init__.py
+@@ -325,8 +325,8 @@ class YoutubeMusicProvider(RecommendationPayloadMixin, MusicProvider):
+                 break
+         else:
+             self.language = "en"
+-        if not await self._user_has_ytm_premium():
+-            raise LoginFailed("User does not have Youtube Music Premium")
++        # if not await self._user_has_ytm_premium():
++        #     raise LoginFailed("User does not have Youtube Music Premium")
+ 
+     async def update_config(self, config: ProviderConfig, changed_keys: set[str]) -> None:
+         """Handle a config update."""

@@ -7,7 +7,6 @@ description:
 url: https://music-assistant.io
 arch:
   - amd64
-  - aarch64
 homeassistant_api: true
 hassio_api: true
 hassio_role: manager
@@ -34,7 +33,7 @@ backup_exclude:
   - .cache/*
   - library.db.backup
 stage: stable
-image: ghcr.io/music-assistant/server
+image: ghcr.io/hippich/music-assistant-server
 tmpfs: true
 options:
   log_level: info

@@ -1,0 +1,148 @@
+name: Sync & Build Patched Nightly
+
+on:
+  schedule:
+    # Check upstream nightly every 6 hours
+    - cron: "17 */6 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "patches/**"
+      - "docker/**"
+  workflow_dispatch:
+    inputs:
+      force_rebuild:
+        description: "Force rebuild & push even if version matches upstream"
+        type: boolean
+        default: false
+      version_override:
+        description: "Optional specific upstream version tag to build (blank = latest nightly)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: sync-patched-nightly
+  cancel-in-progress: false
+
+env:
+  UPSTREAM_RAW_BASE: "https://raw.githubusercontent.com/music-assistant/home-assistant-addon/main/music_assistant_nightly"
+  IMAGE_NAME: "music-assistant-server"
+
+jobs:
+  build-and-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check upstream nightly version
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          IMAGE_OWNER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "image_owner=${IMAGE_OWNER}" >> "$GITHUB_OUTPUT"
+
+          curl -fsSL "${UPSTREAM_RAW_BASE}/config.yaml" -o /tmp/upstream_config.yaml
+
+          OVERRIDE="${{ inputs.version_override }}"
+          if [ -n "$OVERRIDE" ]; then
+            UPSTREAM_VERSION="$OVERRIDE"
+          else
+            UPSTREAM_VERSION=$(python3 scripts/sync_config.py version /tmp/upstream_config.yaml)
+          fi
+
+          CURRENT_VERSION=$(python3 scripts/sync_config.py version music_assistant/config.yaml)
+
+          echo "Upstream nightly version: ${UPSTREAM_VERSION}"
+          echo "Current addon version:    ${CURRENT_VERSION}"
+
+          echo "upstream_version=${UPSTREAM_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "current_version=${CURRENT_VERSION}" >> "$GITHUB_OUTPUT"
+
+          FORCE="false"
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.force_rebuild }}" = "true" ] || [ -n "$OVERRIDE" ]; then
+            FORCE="true"
+          fi
+
+          if [ "$UPSTREAM_VERSION" = "$CURRENT_VERSION" ] && [ "$FORCE" != "true" ]; then
+            echo "Already up to date (${CURRENT_VERSION}); skipping build."
+            echo "needs_build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if ! docker manifest inspect "ghcr.io/music-assistant/server:${UPSTREAM_VERSION}" >/dev/null 2>&1; then
+            echo "Upstream image ghcr.io/music-assistant/server:${UPSTREAM_VERSION} is not available yet; will retry on next run."
+            echo "needs_build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "needs_build=true" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        if: steps.check.outputs.needs_build == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: steps.check.outputs.needs_build == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push patched server image
+        if: steps.check.outputs.needs_build == 'true'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64
+          push: true
+          build-args: |
+            UPSTREAM_VERSION=${{ steps.check.outputs.upstream_version }}
+            REPO_URL=https://github.com/${{ github.repository }}
+          tags: |
+            ghcr.io/${{ steps.check.outputs.image_owner }}/${{ env.IMAGE_NAME }}:${{ steps.check.outputs.upstream_version }}
+            ghcr.io/${{ steps.check.outputs.image_owner }}/${{ env.IMAGE_NAME }}:latest
+
+      - name: Sync music_assistant addon files from upstream nightly
+        if: steps.check.outputs.needs_build == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python3 scripts/sync_config.py sync \
+            --upstream /tmp/upstream_config.yaml \
+            --output music_assistant/config.yaml \
+            --version "${{ steps.check.outputs.upstream_version }}" \
+            --image "ghcr.io/${{ steps.check.outputs.image_owner }}/${{ env.IMAGE_NAME }}" \
+            --name "Music Assistant" \
+            --slug "music_assistant" \
+            --arch amd64
+
+          curl -fsSL "${UPSTREAM_RAW_BASE}/apparmor.txt" -o music_assistant/apparmor.txt || true
+          curl -fsSL "${UPSTREAM_RAW_BASE}/CHANGELOG.md" -o music_assistant/CHANGELOG.md || true
+
+      - name: Commit updated addon config
+        if: steps.check.outputs.needs_build == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git add music_assistant/config.yaml music_assistant/apparmor.txt music_assistant/CHANGELOG.md
+          if git diff --cached --quiet; then
+            echo "No addon config changes to commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "🤖 Bump patched nightly add-on to ${{ steps.check.outputs.upstream_version }}"
+          git push
