@@ -1,18 +1,16 @@
-# [2.10.16] - 10.12.2026
+# [2.11.0.dev2026121103] - 11.12.2026
 
-## ⚠️ Important Notes
+## 📦 Nightly Release
 
-This release fixes security issues in orjson, the JSON library Music Assistant uses, that were publicly disclosed today ([details](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/)). Please update as soon as possible.
+_Changes since [2.11.0.dev2026121101](https://github.com/music-assistant/server/releases/tag/2.11.0.dev2026121101)_
 
----
+### 🎨 Frontend Changes
 
-## 📦 Stable Release
+- Keep menus above the player bar (by @marcelveldt in [#3618](https://github.com/music-assistant/frontend/pull/3618))
 
-_Changes since [2.10.15](https://github.com/music-assistant/server/releases/tag/2.10.15)_
+### 🧰 Maintenance and dependency bumps
 
-### 🐛 Bugfixes
-
-- Use the patched meteorjson fork in place of orjson (by @marcelveldt in #8883)
+- Keep an AirPlay group playing when a stereo pair in it loses a speaker (by @marcelveldt in #8816)
 
 ## :bow: Thanks to our contributors
 
@@ -21,82 +19,151 @@ Special thanks to the following contributors who helped with this release:
 @marcelveldt
 
 
-# [2.10.15] - 02.12.2026
+# [2.11.0.dev2026121101] - 11.12.2026
 
-## ⚠️ Important Notes
+## 📦 Nightly Release
 
-This is the last patch release of 2.10! Version 2.11 lands on December 16th, and we're throwing a release party at 21:00 CET. Keep an eye on the socials to join.
-
----
-
-## 📦 Stable Release
-
-_Changes since [2.10.14](https://github.com/music-assistant/server/releases/tag/2.10.14)_
-
-### 🐛 Bugfixes
-
-- Keep a WiiM seek from jumping ahead by the previous stream's position (by @GoatsAndMonkeys in #7271)
-- Give each self-titled album its own folder in Local files (by @OzGav in #8294)
-- Fix WebDAV setup failing for a share served at the server root (by @OzGav in #8295)
-- Turn Smart Fades off on systems below its recommended hardware (by @marcelveldt in #8369)
-- Back off when refreshing the SoundCloud access token fails (by @MarvinSchenkel in #8434)
-
-## :bow: Thanks to our contributors
-
-Special thanks to the following contributors who helped with this release:
-
-@GoatsAndMonkeys, @MarvinSchenkel, @OzGav, @marcelveldt
-
-
-# [2.10.14] - 27.11.2026
-
-## 📦 Stable Release
-
-_Changes since [2.10.13](https://github.com/music-assistant/server/releases/tag/2.10.13)_
+_Changes since [2.11.0.dev2026121003](https://github.com/music-assistant/server/releases/tag/2.11.0.dev2026121003)_
 
 ### 🚀 Features and enhancements
 
-- Sync uploaded YouTube Music music into the library (by @MarvinSchenkel in #8114)
+- Share smart playlists with your household, like built-in playlists (by @MarvinSchenkel in #8774)
+- Refresh the Plex Discover rows after a library change is synced (by @RyanAtTanagra in #8848)
+- Yandex Music Connect (Ynison): add volume sync and harden WebSocket client (by @trudenboy in #8855)
+- Playing a track keeps the queue only while it is in use (by @marcelveldt in #8884)
 
 ### 🐛 Bugfixes
 
-- Decode HTML entities in radio stream titles (by @zackwag in #7868)
-- Stop an announcement to an AirPlay group from resuming the old queue (by @MarvinSchenkel in #7959)
-- Sync Audible audiobooks that have no cover image (by @MarvinSchenkel in #7993)
-- Keep HEOS groups in sync after the controller reconnects (by @MarvinSchenkel in #7994)
-- Add a Bluesound player that doesn't answer at startup as unavailable (by @MarvinSchenkel in #7995)
-- Keep adding Bluesound players when a stereo pair speaker has no presets (by @MarvinSchenkel in #7996)
-- Don't create dashboard displays for Chromecast Audio and Home Mini speakers (by @MarvinSchenkel in #7997)
-- Stop the queue when another device takes over Spotify playback (by @MarvinSchenkel in #8007)
-- Keep a group playing when a play request on one of its speakers cannot start (by @marcelveldt in #8019)
-- Keep Spotify Connect paused when a speaker reopens its stream (by @marcelveldt in #8049)
-- Deezer: fix audiobooks stopping after the first chapter (by @jdaberkow in #8054)
-- Fix missing last track when a CUE sheet lists one file per track (by @OzGav in #8057)
-- Fix the AirPlay Receiver sometimes not starting or stopping playback (by @marcelveldt in #8065)
-- MusicCast: don't show the previous track's info while on an input like TV (by @fmunkes in #8067)
-- Fix Sendspin player takeover for legacy clients with a lowercase MAC id (by @MarvinSchenkel in #8073)
-- Fix Apple Music start delay that grows with track length (by @MarvinSchenkel in #8099)
-- Check a radio station again after its address could not be reached (by @OzGav in #8100)
-- Fix playback stopping when the next track changes right after a track starts (by @maximmaxim345 in #8101)
-- Stop an AirPlay play echo during group setup from resuming the old queue (by @MarvinSchenkel in #8103)
-- Let Cast speakers in a Sendspin group play short sounds from the start (by @marcelveldt in #8119)
-- Fix Spotify Connect hanging after a stop with go-librespot (by @marcelveldt in #8127)
-- Fix Spotify Connect staying silent when playback starts outside the Spotify app (by @marcelveldt in #8129)
-- Keep syncing YouTube Music tracks when an upload can't be resolved (by @chrisuthe in #8130)
-- Keep yt-dlp up to date for YouTube Music (by @MarvinSchenkel in #8137)
-- Fix short audio gaps in live inputs when the server briefly stalls (by @MarvinSchenkel in #8138)
-- Keep WiiM and Bose SoundTouch speakers at their own volume when AirPlay starts (by @marcelveldt in #8176)
-- Bump `aiosendspin` to 11.0.0 to fix silent line-in from idle Sendspin devices (by @maximmaxim345 in #8184)
-- Play podcast episodes from Spotify playlists instead of failing on them as tracks (by @joepadmiraal in #8188)
+- Drop playlist artwork the built-in provider refuses to serve (by @ryanmac8 in #8775)
+- Fix builtin playlist tracks playing from the wrong Local files source while a share is down (by @MarvinSchenkel in #8845)
+- Keep an enabled admin when admins disable or delete each other (by @ashtonian in #8864)
+- Keep the next track playing when a speaker group gets a new leader (by @marcelveldt in #8868)
+- Point Sendspin pairing texts at setting the player up again (by @maximmaxim345 in #8876)
+- Keep track names whole when a dash sits inside brackets (by @OzGav in #8877)
+- Ask password-protected Macs for their AirPlay password instead of a pairing code (by @MarvinSchenkel in #8879)
+- Fix pause being ignored on WiiM while a track loads (by @MarvinSchenkel in #8880)
+- Alexa: ask the skill to start in French instead of only naming it (by @arno0392 in #8881)
+- Use the patched meteorjson fork in place of orjson (by @marcelveldt in #8883)
+
+### 🎨 Frontend Changes
+
+- Use Discover's scroll rows for the marketplace suggestions (by @pierosavi in [#3606](https://github.com/music-assistant/frontend/pull/3606))
+- Share smart playlists with your household, like built-in playlists (by @MarvinSchenkel in [#3607](https://github.com/music-assistant/frontend/pull/3607))
+- Let members add to playlists they can edit (by @VerbalP in [#3615](https://github.com/music-assistant/frontend/pull/3615))
+- Keep a smart playlist's track limit when you edit its rules (by @MarvinSchenkel in [#3612](https://github.com/music-assistant/frontend/pull/3612))
+- Keep a Discover row's filters on its View all page (by @pierosavi in [#3608](https://github.com/music-assistant/frontend/pull/3608))
+- Let the server decide how Play now plays from an item's menu (by @marcelveldt in [#3617](https://github.com/music-assistant/frontend/pull/3617))
+- Keep Play now in a track's menu with the automatic play default (by @marcelveldt in [#3616](https://github.com/music-assistant/frontend/pull/3616))
+- Show info in the menu of a radio station (by @marcelveldt in [#3614](https://github.com/music-assistant/frontend/pull/3614))
 
 ### 🧰 Maintenance and dependency bumps
 
-- Keep the control connection to HomePods and Apple TVs open (by @marcelveldt in #8145)
-- Remove CodSpeed benchmarks (by @MarvinSchenkel in #8146)
-- Update airplay-cli to v0.5.19 (by @musicassistant-bot[bot] in #8200)
+<details>
+<summary>13 changes</summary>
+
+- Use fewer MusicBrainz requests when an album is opened by its MusicBrainz id (by @marcelveldt in #8705)
+- Remove an unused playback hook from the player model (by @marcelveldt in #8857)
+- Keep live audio source sessions in a part of their own in the players controller (by @marcelveldt in #8858)
+- Use one name in the code for a player's own output (by @marcelveldt in #8859)
+- No false 'running out of audio' warning for a Sonos speaker that plays on (by @marcelveldt in #8866)
+- Log where an HLS segment gets stuck on its way to the speaker (by @marcelveldt in #8869)
+- Reach MusicBrainz the same way from every part of the server (by @marcelveldt in #8871)
+- Test that a Sendspin bridged speaker follows a new group leader (by @maximmaxim345 in #8875)
+- Let a manual release choose its base image (by @marcelveldt in #8885)
+- Release candidates from their own rc branch, so stable stays the stable line (by @marcelveldt in #8886)
+- Make 3 seconds the shortest crossfade duration (by @marcelveldt in #8888)
+- Keep audio inputs out of Home Assistant and the player list (by @marcelveldt in #8889)
+- Show Sonos home theater options only on soundbars and the Amp (by @marcelveldt in #8892)
+
+</details>
 
 ## :bow: Thanks to our contributors
 
 Special thanks to the following contributors who helped with this release:
 
-@MarvinSchenkel, @OzGav, @chrisuthe, @fmunkes, @jdaberkow, @joepadmiraal, @marcelveldt, @maximmaxim345, @zackwag
+@MarvinSchenkel, @OzGav, @RyanAtTanagra, @VerbalP, @arno0392, @ashtonian, @marcelveldt, @maximmaxim345, @pierosavi, @ryanmac8, @trudenboy
+
+
+# [2.11.0.dev2026121003] - 10.12.2026
+
+## 📦 Nightly Release
+
+_Changes since [2.11.0.dev2026120903](https://github.com/music-assistant/server/releases/tag/2.11.0.dev2026120903)_
+
+### 🚀 Features and enhancements
+
+- Apply a Discover row's filters when browsing it in full (by @pierosavi in #8780)
+- Local files: complete an album with missing tags through MusicBrainz (by @marcelveldt in #8812)
+- Hide the playback quality setting of Sendspin over Squeezelite (by @MarvinSchenkel in #8833)
+- Update Sendspin over Cast to Sendspin 1.0.0-rc2 (by @maximmaxim345 in #8846)
+
+### 🐛 Bugfixes
+
+- Keep a WiiM that plays over Squeezelite in its sync group (by @MarvinSchenkel in #8772)
+- Play the opening intro and first transition of an AI Radio show (by @MarvinSchenkel in #8773)
+- Skip tracks in a Spotify Connect session on WiiM speakers (by @mjcumming in #8831)
+- Identify more albums on MusicBrainz by their barcode (by @OzGav in #8832)
+- Correct a WiiM start that steps after it was measured, instead of restarting its stream (by @MarvinSchenkel in #8835)
+- Keep Sendspin line-in pitch steady after network stalls (by @maximmaxim345 in #8836)
+- Keep the Sendspin stream running on seeks and skips (by @maximmaxim345 in #8842)
+- Keep Cast speakers in sync on the new Sendspin Cast receiver (by @maximmaxim345 in #8849)
+- Find songs on your other local sources when migrating a playlist (by @marcelveldt in #8865)
+
+### 🎨 Frontend Changes
+
+- Remove sidebar shortcuts to deleted items (by @MarvinSchenkel in [#3611](https://github.com/music-assistant/frontend/pull/3611))
+
+### 🧰 Maintenance and dependency bumps
+
+<details>
+<summary>41 changes</summary>
+
+- Check the chime address and the player access of two player commands (by @marcelveldt in #8790)
+- Keep playlists in your Endless Mix when their service is briefly unavailable (by @marcelveldt in #8791)
+- Bring the player queues README in line with the code (by @marcelveldt in #8793)
+- Bring the demo player provider template up to date (by @marcelveldt in #8796)
+- Keep saved queues longer than 30 days (by @marcelveldt in #8798)
+- Resume a switched-off player only once when auto play is on (by @marcelveldt in #8799)
+- Play each track of a genre only once (by @marcelveldt in #8800)
+- Fix "Play next", "Move to end" and "Remove" on a stopped queue (by @marcelveldt in #8801)
+- Switching shuffle off puts the queue back in its original order (by @marcelveldt in #8802)
+- Show a newly formed speaker group right away instead of after two seconds (by @marcelveldt in #8803)
+- Fix the position of a repeating track on players that play one continuous stream (by @marcelveldt in #8806)
+- Tidy up the player queue tests (by @marcelveldt in #8808)
+- Test that saved queues keep restoring after an upgrade (by @marcelveldt in #8809)
+- Remember "play next" picks and the Smart Fades order after a restart (by @marcelveldt in #8813)
+- Add tests that keep the queue's usage policy guards in place (by @marcelveldt in #8814)
+- Show a clear message when a queue item can no longer be moved or removed (by @marcelveldt in #8817)
+- Split two long player state methods into smaller parts (by @marcelveldt in #8818)
+- Remove unused code from the player models and controller (by @marcelveldt in #8819)
+- Tidy up small parts of the players controller (by @marcelveldt in #8820)
+- Log the full error when a clean-up step of a player fails (by @marcelveldt in #8821)
+- Make the code that starts a queue easier to follow (by @marcelveldt in #8822)
+- Tidy up the player grouping code (by @marcelveldt in #8823)
+- Clearer descriptions of the player queue commands in the API docs (by @marcelveldt in #8837)
+- Tidy up the player queues code (by @marcelveldt in #8838)
+- Write the shared rules of the player queue once (by @marcelveldt in #8839)
+- Tidy up how announcements remember and restore what a player was doing (by @marcelveldt in #8840)
+- Move the queue's handling of ended and lost streams into a file of its own (by @marcelveldt in #8841)
+- Move the sleep timer of the player queue into a file of its own (by @marcelveldt in #8843)
+- Keep the player queue's stream slot rules in one place (by @marcelveldt in #8844)
+- Fix flaky Snapcast play-out test (by @MarvinSchenkel in #8847)
+- Keep the "play next" picks when the Music Quiz gives a queue back (by @marcelveldt in #8850)
+- Open an issue when a provider is ready to move to the community catalog (by @marcelveldt in #8851)
+- Move MSX Bridge, FastMCP Server and Yandex Smart Home to the community catalog (by @marcelveldt in #8852)
+- Let providers declare protocol and bridge capabilities (by @marcelveldt in #8853)
+- Move and restore a queue's content through one shared step (by @marcelveldt in #8854)
+- Tell three doubled player scenarios once (by @marcelveldt in #8856)
+- Make the player lock tests wait for the command instead of a fixed time (by @marcelveldt in #8860)
+- Make the player queue tracker easier to read (by @marcelveldt in #8861)
+- Work out the playing position of the player queue in one place (by @marcelveldt in #8862)
+- Less stutter risk during Local files metadata updates of big artists (by @marcelveldt in #8867)
+- Local files: look up albums in folders named like "Hits Vol. 2" on MusicBrainz (by @marcelveldt in #8870)
+
+</details>
+
+## :bow: Thanks to our contributors
+
+Special thanks to the following contributors who helped with this release:
+
+@MarvinSchenkel, @OzGav, @marcelveldt, @maximmaxim345, @mjcumming, @pierosavi
